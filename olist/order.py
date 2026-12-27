@@ -77,25 +77,30 @@ class Order:
         ]]
 
     def get_number_items(self):
-        """
-        Returns a DataFrame with:
-        order_id, number_of_items
-        """
-        pass  # YOUR CODE HERE
+        """Return the number of items per order."""
+        return (
+            self.data["order_items"]
+            .groupby("order_id")["order_item_id"]
+            .count()
+            .reset_index(name="number_of_items")
+        )
 
     def get_number_sellers(self):
-        """
-        Returns a DataFrame with:
-        order_id, number_of_sellers
-        """
-        pass  # YOUR CODE HERE
+        """Return the number of unique sellers per order."""
+        return (
+            self.data["order_items"]
+            .groupby("order_id")["seller_id"]
+            .nunique()
+            .reset_index(name="number_of_sellers")
+        )
 
     def get_price_and_freight(self):
-        """
-        Returns a DataFrame with:
-        order_id, price, freight_value
-        """
-        pass  # YOUR CODE HERE
+        """Return total price and freight value per order."""
+        return (
+            self.data["order_items"]
+            .groupby("order_id", as_index=False)[["price", "freight_value"]]
+            .sum()
+        )
 
     # Optional
     def get_distance_seller_customer(self):
