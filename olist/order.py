@@ -113,12 +113,19 @@ class Order:
     def get_training_data(self,
                           is_delivered=True,
                           with_distance_seller_customer=False):
-        """
-        Returns a clean DataFrame (without NaN), with the all following columns:
-        ['order_id', 'wait_time', 'expected_wait_time', 'delay_vs_expected',
-        'order_status', 'dim_is_five_star', 'dim_is_one_star', 'review_score',
-        'number_of_items', 'number_of_sellers', 'price', 'freight_value',
-        'distance_seller_customer']
-        """
-        # Hint: make sure to re-use your instance methods defined above
-        pass  # YOUR CODE HERE
+        """Return a clean DataFrame combining order features."""
+
+        training = self.get_wait_time(is_delivered=is_delivered)
+
+        training = training.merge(self.get_review_score(), on="order_id")
+        training = training.merge(self.get_number_items(), on="order_id")
+        training = training.merge(self.get_number_sellers(), on="order_id")
+        training = training.merge(self.get_price_and_freight(), on="order_id")
+
+        if with_distance_seller_customer:
+            training = training.merge(
+                self.get_distance_seller_customer(),
+                on="order_id"
+            )
+
+        return training.dropna().reset_index(drop=True)
