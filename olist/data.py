@@ -20,7 +20,24 @@ class Olist:
         Its keys should be 'sellers', 'orders', 'order_items' etc...
         Its values should be pandas.DataFrames loaded from csv files
         """
-        pass  # YOUR CODE HERE
+        csv_path = Path("~/.workintech/olist/data/csv").expanduser()
+
+        file_paths = list(csv_path.iterdir())
+
+        file_names = []
+        for path in file_paths:
+            file_names.append(path.name)
+
+        key_names = []
+        for name in file_names:
+            key = name.replace("olist_", "").replace("_dataset.csv", "").replace(".csv", "")
+            key_names.append(key)
+
+        data = {}
+        for key, path in zip(key_names, file_paths):
+            data[key] = pd.read_csv(path)
+
+        return data
 
     def ping(self):
         """
